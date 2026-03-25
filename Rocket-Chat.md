@@ -9,6 +9,9 @@ Rocket.Chat is an open‑source real‑time communication platform that provides
 
 ## How alive is the project?
 
+<img width="456" height="125" alt="image" src="https://github.com/user-attachments/assets/d6b6ccf6-162d-4133-a628-fb8fbfe27742" />
+
+
 ## How important is it?
 
 Its importance comes from being one of the main open‑source options for enterprise chat and collaboration, especially in environments where data privacy, regulatory compliance, and vendor independence matter. Many public‑sector, defense, and highly regulated organizations rely on it as a core communication layer, and the project markets itself as a “communications OS” for mission‑critical operations rather than just a simple chat app.
