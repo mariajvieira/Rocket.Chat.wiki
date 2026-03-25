@@ -9,6 +9,8 @@ Rocket.Chat is an open‑source real‑time communication platform that provides
 
 ## How alive is the project?
 
+The project is very much alive, with pull requests being constantly opened and merged and around 2.4k open issues. It is clearly in an active evolution phase, with more than 1k releases over its lifetime, showing continuous development and improvement.
+
 <img width="456" height="125" alt="image" src="https://github.com/user-attachments/assets/d6b6ccf6-162d-4133-a628-fb8fbfe27742" />
 
 
