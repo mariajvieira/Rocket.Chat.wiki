@@ -7,7 +7,7 @@ The Add Existing Channels modal in the Teams contextual bar was implemented thro
 
 This issue was addressed in the GitHub branch refactor/add-existing-modal-use-generic-modal. The main goal of the refactor was to migrate the modal to GenericModal while preserving the existing user flow, form behavior, callbacks, permissions, and API interactions.
 
-**GitHub PR:** `refactor/add-existing-modal-use-generic-modal`
+**GitHub PR:** [`refactor/add-existing-modal-use-generic-modal`](https://github.com/RocketChat/Rocket.Chat/pull/40089)
 
 
 ## Requirements
