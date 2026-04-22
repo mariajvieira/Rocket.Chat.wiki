@@ -1,66 +1,41 @@
 # Issue #1: Refactor: Migrate Add Existing Channels Modal to GenericModal
 
-## Issue Description
+
+## The issue
+
+The Add Existing Channels modal in the Teams contextual bar was implemented through a manual composition of low-level modal primitives from @rocket.chat/fuselage. Although this implementation worked correctly, the Rocket.Chat codebase already provides a higher-level GenericModal component that encapsulates the same structure with standardized styling, accessibility, and behavior. As a result, this part of the interface was inconsistent with other team management modals and required unnecessary boilerplate.
+
+This issue was addressed in the GitHub branch refactor/add-existing-modal-use-generic-modal. The main goal of the refactor was to migrate the modal to GenericModal while preserving the existing user flow, form behavior, callbacks, permissions, and API interactions.
 
 **GitHub PR:** `refactor/add-existing-modal-use-generic-modal`
 
-The Add Existing Channels modal for Teams was using a custom composition of low-level `Modal` components (`ModalHeader`, `ModalTitle`, `ModalClose`, `ModalContent`, `ModalFooter`, `ModalFooterControllers`) from `@rocket.chat/fuselage`. 
-
-The codebase already provides a higher-level `GenericModal` component that encapsulates all this boilerplate while providing consistent styling, accessibility, and behavior patterns. This refactor consolidates the modal implementation to use `GenericModal`, reducing code duplication and improving consistency across the team management interfaces.
 
 ## Requirements
 
-**Application Context:**
-- Web application (Rocket.Chat)
-- Teams feature: ability to add existing channels to a team
+This contribution is part of the Rocket.Chat web application, specifically in the Teams feature that allows users to add existing channels to a team.
 
-**User Interaction:**
-1. User opens a Team room
-2. User opens the Team Channels panel from the room toolbox
-3. User clicks "Add existing" button in the contextual bar footer
-4. Modal opens to select channels
-5. User selects one or more channels and confirms
-6. System calls `/v1/teams.addRooms` endpoint
-7. Success toast displays and modal closes
+The expected interaction flow is the following:
+1. The user opens a Team room.
+2. The user opens the Team Channels panel from the room toolbox.
+3. The user clicks the Add existing button in the contextual bar footer.
+4. A modal opens to allow channel selection.
+5. The user selects one or more channels and confirms the action.
+6. The system calls the /v1/teams.addRooms endpoint.
+7. On success, a toast is displayed, the modal is closed, and the channel list is refreshed.
 
-**Requirements for the refactor:**
-- Preserve all existing form behavior (form state, validation, disabled button logic)
-- Maintain toast notifications (success/error)
-- Keep close and reload callbacks functional
-- No change to visible UI or user flow
-- No API endpoint changes
-- Maintain permission checks (`move-room-to-team`)
+To be considered correct, the refactor had to preserve all existing form behavior, including form state, validation, and disabled button logic. It also had to maintain success and error toast notifications, keep the onClose and reload callbacks functional, avoid any visible UI or user flow changes, preserve the existing API endpoint, and maintain the move-room-to-team permission check.
 
-## Source code files
-
-### Primary file (modified):
-- **`apps/meteor/client/views/teams/contextualBar/channels/AddExistingModal/AddExistingModal.tsx`**
-  - Main component updated to use `GenericModal` instead of `Modal` composition
-
-### Related files (unchanged, but reference the modal):
-- **`apps/meteor/client/views/teams/contextualBar/channels/TeamsChannelsWithData.tsx`** (line 38)
-  - Renders `AddExistingModal` when user clicks "Add existing" button
-  - Passes `teamId`, `onClose`, and `reload` props
-  
-- **`apps/meteor/client/views/teams/contextualBar/channels/TeamsChannels.tsx`** (lines 133-137)
-  - Provides the "Add existing" button that triggers modal open
-  - Button disabled if user lacks `move-room-to-team` permission
-
-- **`apps/meteor/client/views/teams/contextualBar/channels/AddExistingModal/RoomsAvailableForTeamsAutoComplete.tsx`**
-  - Child component: autocomplete field for channel selection
-  - Unchanged by this refactor
-
-### Reference implementations:
-- **`apps/meteor/client/views/teams/contextualBar/info/DeleteTeam/DeleteTeamConfirmation.tsx`**
-  - Example: `GenericModal` usage pattern for teams (shows how to structure props)
-
-- **`packages/ui-client/src/components/Modal/GenericModal/GenericModal.tsx`**
-  - `GenericModal` component definition
-  - Props: `variant`, `title`, `onCancel`, `onConfirm`, `confirmText`, `cancelText`, `icon`, `wrapperFunction`
 
 ## Design of the fix
 
-### Architecture Diagram
+The solution consisted of replacing the custom modal composition with the GenericModal abstraction already used elsewhere in the project. Previously, the component explicitly declared low-level structural elements such as ModalHeader, ModalTitle, ModalClose, ModalContent, ModalFooter, and ModalFooterControllers, as well as the action buttons for cancel and confirm.
+
+In the refactored version, these responsibilities were delegated to GenericModal through props such as title, cancelText, confirmText, onCancel, onClose, onDismiss, and confirmDisabled. This allowed the component to preserve the same modal behavior while reducing boilerplate and aligning the implementation with other team-related modals.
+
+The form submission logic was kept unchanged by preserving the existing wrapperFunction, which still wraps the modal in a <Box is='form'> element and submits through react-hook-form. The autocomplete field for room selection and the callback responsible for calling /v1/teams.addRooms, dispatching toast notifications, reloading the list, and closing the modal were also preserved.
+
+
+## Architecture Diagram
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
@@ -112,7 +87,7 @@ The codebase already provides a higher-level `GenericModal` component that encap
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Component Interaction Flow
+## Component Interaction Flow
 
 ```
 TeamsChannelsWithData
@@ -131,6 +106,35 @@ AddExistingModal (GenericModal)
     └─ <Field>
        └─ <RoomsAvailableForTeamsAutoComplete />
 ```
+
+
+## Source code files
+
+### Primary file (modified):
+- **`apps/meteor/client/views/teams/contextualBar/channels/AddExistingModal/AddExistingModal.tsx`**
+  - Main component updated to use `GenericModal` instead of `Modal` composition
+
+### Related files (unchanged, but reference the modal):
+- **`apps/meteor/client/views/teams/contextualBar/channels/TeamsChannelsWithData.tsx`** (line 38)
+  - Renders `AddExistingModal` when user clicks "Add existing" button
+  - Passes `teamId`, `onClose`, and `reload` props
+  
+- **`apps/meteor/client/views/teams/contextualBar/channels/TeamsChannels.tsx`** (lines 133-137)
+  - Provides the "Add existing" button that triggers modal open
+  - Button disabled if user lacks `move-room-to-team` permission
+
+- **`apps/meteor/client/views/teams/contextualBar/channels/AddExistingModal/RoomsAvailableForTeamsAutoComplete.tsx`**
+  - Child component: autocomplete field for channel selection
+  - Unchanged by this refactor
+
+### Reference implementations:
+- **`apps/meteor/client/views/teams/contextualBar/info/DeleteTeam/DeleteTeamConfirmation.tsx`**
+  - Example: `GenericModal` usage pattern for teams (shows how to structure props)
+
+- **`packages/ui-client/src/components/Modal/GenericModal/GenericModal.tsx`**
+  - `GenericModal` component definition
+  - Props: `variant`, `title`, `onCancel`, `onConfirm`, `confirmText`, `cancelText`, `icon`, `wrapperFunction`
+
 
 ## Fix source code
 
@@ -234,22 +238,12 @@ AddExistingModal (GenericModal)
 
 ### Benefits
 
-✅ **Reduced boilerplate:** 27 lines → 12 lines of modal structure  
-✅ **Consistent UI/UX:** Aligns with other team modals (`DeleteTeam`, `LeaveTeam`)  
-✅ **Better accessibility:** `GenericModal` handles ARIA labels and keyboard interactions  
-✅ **Maintainability:** Centralized modal patterns—future updates to `GenericModal` benefit all usages  
-✅ **Zero behavior change:** All form logic, validation, API calls, and callbacks work identically  
+This refactor reduced boilerplate in the modal structure while keeping the same behavior visible to the user. It also improved consistency with other team-related modals already based on GenericModal, which makes the code easier to maintain over time.
+
+Because the business logic was preserved, the refactor introduced no changes to permissions, endpoint usage, validation behavior, toast notifications, or reload/close callbacks.
 
 ## Testing & Verification
 
-**Manual testing completed:**
-- ✅ Modal opens from "Add existing" button
-- ✅ Channel autocomplete field renders and is selectable
-- ✅ Cancel button closes modal without action
-- ✅ Add button disabled when no channels selected
-- ✅ Add button submits form when enabled
-- ✅ Success toast displays on successful add
-- ✅ Modal closes and channels list refreshes after success
-- ✅ Error toast displays on API failure
+Manual verification confirmed that the modal still opens correctly from the Add existing action, the autocomplete field remains functional, the confirm button stays disabled until channels are selected, and submission still triggers the expected success and error toasts.
 
-**No regression:** Permission checks, endpoint calls, and reload behavior unchanged.
+The same verification also confirmed that the modal closes correctly on cancel, closes after a successful submission, refreshes the channel list through the existing callback, and preserves the original permission and API behavior.
