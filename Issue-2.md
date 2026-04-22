@@ -1,12 +1,12 @@
 # Issue 2 Documentation: Webhook script compilation status not visible in Integrations editor
 
 ## 1) issue
-- **Project issue tracker ID/link:** [PLACEHOLDER — add the GitHub issue link/ID you used, e.g., `https://github.com/RocketChat/Rocket.Chat/issues/XXXX`]
+- **Project issue tracker ID/link:** https://github.com/RocketChat/Rocket.Chat/issues/40094
 - **Title (brief):** Integrations editor does not show webhook script compilation success/error
 - **Context / most relevant findings:**
 	- Rocket.Chat already compiles webhook scripts on save (when enabled) and persists the result in the integration document as `scriptCompiled` (success) or `scriptError` (failure).
 	- The Admin Integrations UI previously did not surface these persisted results, so admins had no immediate feedback after saving a script (leading to confusion and trial-and-error).
-- **Fix commit (local reference):** `6f61cbbaae1a84dc4ba6da1eccd506a0a05e7a27` (branch: `feat/webhook-compilation-success`)
+- **Fix commit:** https://github.com/mariajvieira/Rocket.Chat/commit/07096ec7f61b4a0dffc8995f68b2aa17f56038b3 (branch: `feat/webhook-compilation-success`)
 
 ## 2) requirements
 
@@ -26,26 +26,24 @@ As an **admin** managing incoming/outgoing webhook integrations, I want to **see
 
 ## 3) source code files
 
-### Directly changed by the fix
-- `apps/meteor/client/views/admin/integrations/incoming/IncomingWebhookForm.tsx`
-	- Added field-level success/error rendering under the Script textarea based on persisted `webhookData.scriptCompiled` / `webhookData.scriptError`.
-- `apps/meteor/client/views/admin/integrations/outgoing/OutgoingWebhookForm.tsx`
-	- Same field-level UI for outgoing integrations.
-	- Updated component signature to receive `webhookData` so it can display persisted compilation results.
-- `apps/meteor/client/views/admin/integrations/outgoing/EditOutgoingWebhook.tsx`
-	- Passes `webhookData` into the outgoing form so it can render the compilation state.
-- `packages/i18n/src/locales/en.i18n.json`
-	- Added translation key `Integration_script_compiled_successfully`.
-
-### Indirectly involved (existing behavior used by the UI)
-- `apps/meteor/app/integrations/server/lib/validateOutgoingIntegration.ts`
-	- Existing server-side script compilation for outgoing integrations persists `scriptCompiled`/`scriptError`.
-- `apps/meteor/app/integrations/server/methods/incoming/addIncomingIntegration.ts`
-	- Existing server-side script compilation for new incoming integrations persists `scriptCompiled`/`scriptError`.
-- `apps/meteor/app/integrations/server/methods/incoming/updateIncomingIntegration.ts`
-	- Existing server-side script compilation for incoming integration updates persists `scriptCompiled`/`scriptError`.
-- `packages/core-typings/src/IIntegration.ts`
-	- Type definitions for `scriptCompiled?: string` and `scriptError?: Pick<Error, 'name' | 'message' | 'stack'>`.
+- **UI (direct):**
+	- `apps/meteor/client/views/admin/integrations/incoming/IncomingWebhookForm.tsx`
+		- Fragment: show error when `webhookData?.scriptEnabled && webhookData?.scriptError`
+		- Fragment: show success hint when `webhookData?.scriptEnabled && webhookData?.scriptCompiled && !webhookData?.scriptError`
+	- `apps/meteor/client/views/admin/integrations/outgoing/OutgoingWebhookForm.tsx`
+		- Fragment: same conditional UI as incoming form
+		- Fragment: component receives `webhookData` prop to render persisted state
+	- `apps/meteor/client/views/admin/integrations/outgoing/EditOutgoingWebhook.tsx`
+		- Fragment: `<OutgoingWebhookForm webhookData={webhookData} />`
+	- `packages/i18n/src/locales/en.i18n.json`
+		- Fragment: `"Integration_script_compiled_successfully": "Script compiled successfully."`
+- **Server-side compilation/persistence already existed (indirect):**
+	- `apps/meteor/app/integrations/server/lib/validateOutgoingIntegration.ts`
+		- Fragment: compile only when `scriptEnabled === true` and `script.trim() !== ''`; persist `scriptCompiled` or `scriptError`
+	- `apps/meteor/app/integrations/server/methods/incoming/addIncomingIntegration.ts`
+		- Fragment: same compile + persist logic on creation
+	- `apps/meteor/app/integrations/server/methods/incoming/updateIncomingIntegration.ts`
+		- Fragment: same compile + persist logic on update
 
 ## 4) design of the fix (UML)
 
@@ -213,9 +211,5 @@ index 4def1e5f87..86a154931d 100644
 
 ## 6) submit the fix
 - **Submission method:** Pull Request on GitHub
-- **PR link:** [PLACEHOLDER — add your PR URL]
-- **CLA:** Rocket.Chat uses CLA Assistant; you may be prompted to sign it when opening the PR (add confirmation screenshot/link if your report needs it).
-- **PR description (suggested):**
-	- Explain that the backend already persists `scriptCompiled`/`scriptError` and this change only surfaces it in the UI.
-	- Mention both incoming and outgoing editors are covered.
-	- Mention i18n key added for success message.
+- **PR link:** https://github.com/RocketChat/Rocket.Chat/pull/40127
+- **Issue closure reference:** Closes `#40094`
