@@ -1,6 +1,6 @@
 # Issue 2 Documentation: Webhook script compilation status not visible in Integrations editor
 
-## 1) issue
+## 1) Issue Description
 - **Project issue tracker ID/link:** https://github.com/RocketChat/Rocket.Chat/issues/40094
 - **Title (brief):** Integrations editor does not show webhook script compilation success/error
 - **Context / most relevant findings:**
@@ -8,7 +8,12 @@
 	- The Admin Integrations UI previously did not surface these persisted results, so admins had no immediate feedback after saving a script (leading to confusion and trial-and-error).
 - **Fix commit:** https://github.com/mariajvieira/Rocket.Chat/commit/07096ec7f61b4a0dffc8995f68b2aa17f56038b3 (branch: `feat/webhook-compilation-success`)
 
-## 2) requirements
+The fix:
+- **Submission method:** Pull Request on GitHub
+- **PR link:** https://github.com/RocketChat/Rocket.Chat/pull/40127
+
+
+## 2) Requirements
 
 ### User story
 As an **admin** managing incoming/outgoing webhook integrations, I want to **see whether my script compiled successfully or failed** after saving, so I can **quickly confirm a working script or fix errors** without guessing.
@@ -24,7 +29,7 @@ As an **admin** managing incoming/outgoing webhook integrations, I want to **see
 - **After (success):** [PLACEHOLDER — screenshot showing “Script compiled successfully.” under Script field]
 - **After (error):** [PLACEHOLDER — screenshot showing scriptError under Script field]
 
-## 3) source code files
+## 3) Source code files affected
 
 - **UI (direct):**
 	- `apps/meteor/client/views/admin/integrations/incoming/IncomingWebhookForm.tsx`
@@ -45,9 +50,9 @@ As an **admin** managing incoming/outgoing webhook integrations, I want to **see
 	- `apps/meteor/app/integrations/server/methods/incoming/updateIncomingIntegration.ts`
 		- Fragment: same compile + persist logic on update
 
-## 4) design of the fix (UML)
+## 4) Design of the fix
 
-### Sequence diagram (Mermaid UML-style)
+### Sequence diagram
 ```mermaid
 sequenceDiagram
 		actor Admin as Admin User
@@ -67,7 +72,7 @@ sequenceDiagram
 		UI->>UI: Render FieldError if scriptError else FieldHint if scriptCompiled
 ```
 
-## 5) fix source code
+## 5) The fix
 
 ### Summary of what was implemented
 - Added **field-level feedback** directly under the Script input:
@@ -208,8 +213,3 @@ index 4def1e5f87..86a154931d 100644
 	 "Integration_New": "New Integration",
 	 "Integration_Outgoing_WebHook": "Outgoing WebHook Integration",
 ```
-
-## 6) submit the fix
-- **Submission method:** Pull Request on GitHub
-- **PR link:** https://github.com/RocketChat/Rocket.Chat/pull/40127
-- **Issue closure reference:** Closes `#40094`
