@@ -1,7 +1,7 @@
 # Issue #1: Refactor: Migrate Add Existing Channels Modal to GenericModal
 
 
-## The issue
+## 1) The issue
 
 The Add Existing Channels modal in the Teams contextual bar was implemented through a manual composition of low-level modal primitives from @rocket.chat/fuselage. Although this implementation worked correctly, the Rocket.Chat codebase already provides a higher-level GenericModal component that encapsulates the same structure with standardized styling, accessibility, and behavior. As a result, this part of the interface was inconsistent with other team management modals and required unnecessary boilerplate.
 
@@ -10,7 +10,7 @@ This issue was addressed in the GitHub branch refactor/add-existing-modal-use-ge
 **GitHub PR:** [`refactor/add-existing-modal-use-generic-modal`](https://github.com/RocketChat/Rocket.Chat/pull/40089)
 
 
-## Requirements
+## 2) Requirements
 
 This contribution is part of the Rocket.Chat web application, specifically in the Teams feature that allows users to add existing channels to a team.
 
@@ -26,7 +26,7 @@ The expected interaction flow is the following:
 To be considered correct, the refactor had to preserve all existing form behavior, including form state, validation, and disabled button logic. It also had to maintain success and error toast notifications, keep the onClose and reload callbacks functional, avoid any visible UI or user flow changes, preserve the existing API endpoint, and maintain the move-room-to-team permission check.
 
 
-## Design of the fix
+## 3) Design of the fix
 
 The solution consisted of replacing the custom modal composition with the GenericModal abstraction already used elsewhere in the project. Previously, the component explicitly declared low-level structural elements such as ModalHeader, ModalTitle, ModalClose, ModalContent, ModalFooter, and ModalFooterControllers, as well as the action buttons for cancel and confirm.
 
@@ -35,59 +35,7 @@ In the refactored version, these responsibilities were delegated to GenericModal
 The form submission logic was kept unchanged by preserving the existing wrapperFunction, which still wraps the modal in a <Box is='form'> element and submits through react-hook-form. The autocomplete field for room selection and the callback responsible for calling /v1/teams.addRooms, dispatching toast notifications, reloading the list, and closing the modal were also preserved.
 
 
-## Architecture Diagram
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                    AddExistingModal Component               │
-├─────────────────────────────────────────────────────────────┤
-│                                                               │
-│  ┌────────────────────────────────────────────────────┐     │
-│  │ BEFORE: Modal Composition (Custom Structure)      │     │
-│  ├────────────────────────────────────────────────────┤     │
-│  │ <Modal wrapperFunction={form}>                     │     │
-│  │   <ModalHeader>                                    │     │
-│  │     <ModalTitle>Team_Add_existing_channels</...>  │     │
-│  │     <ModalClose onClick={onClose} />              │     │
-│  │   </ModalHeader>                                   │     │
-│  │   <ModalContent>                                   │     │
-│  │     <Field><FieldLabel>Channels</...>            │     │
-│  │     <Controller render={AutoComplete} />          │     │
-│  │   </ModalContent>                                  │     │
-│  │   <ModalFooter>                                    │     │
-│  │     <ModalFooterControllers>                       │     │
-│  │       <Button onClick={onClose}>Cancel</...>      │     │
-│  │       <Button type='submit' disabled={...}>Add</.. │     │
-│  │     </ModalFooterControllers>                      │     │
-│  │   </ModalFooter>                                   │     │
-│  │ </Modal>                                            │     │
-│  └────────────────────────────────────────────────────┘     │
-│                                                               │
-│  ┌────────────────────────────────────────────────────┐     │
-│  │ AFTER: GenericModal (Higher-Level Component)      │     │
-│  ├────────────────────────────────────────────────────┤     │
-│  │ <GenericModal                                       │     │
-│  │   title={t('Team_Add_existing_channels')}          │     │
-│  │   icon={null}                                       │     │
-│  │   variant='warning'                                 │     │
-│  │   onCancel={onClose}                               │     │
-│  │   onClose={onClose}                                │     │
-│  │   onDismiss={onClose}                              │     │
-│  │   cancelText={t('Cancel')}                          │     │
-│  │   confirmText={t('Add')}                            │     │
-│  │   confirmDisabled={!isDirty}                        │     │
-│  │   wrapperFunction={(props) =>                       │     │
-│  │     <Box is='form' onSubmit={handleSubmit} {...}> │     │
-│  │   }                                                 │     │
-│  │ >                                                   │     │
-│  │   <Field>...</Field>  {/* Content only */}         │     │
-│  │ </GenericModal>                                     │     │
-│  └────────────────────────────────────────────────────┘     │
-│                                                               │
-└─────────────────────────────────────────────────────────────┘
-```
-
-## Component Interaction Flow
+## 4) Component Interaction Flow
 
 ```
 TeamsChannelsWithData
@@ -108,7 +56,7 @@ AddExistingModal (GenericModal)
 ```
 
 
-## Source code files
+## 5) Source code files
 
 ### Primary file (modified):
 - **`apps/meteor/client/views/teams/contextualBar/channels/AddExistingModal/AddExistingModal.tsx`**
@@ -136,7 +84,7 @@ AddExistingModal (GenericModal)
   - Props: `variant`, `title`, `onCancel`, `onConfirm`, `confirmText`, `cancelText`, `icon`, `wrapperFunction`
 
 
-## Fix source code
+## 6) Fix source code
 
 ### Patch File
 
@@ -242,7 +190,7 @@ This refactor reduced boilerplate in the modal structure while keeping the same 
 
 Because the business logic was preserved, the refactor introduced no changes to permissions, endpoint usage, validation behavior, toast notifications, or reload/close callbacks.
 
-## Testing & Verification
+## 7) Testing & Verification
 
 Manual verification confirmed that the modal still opens correctly from the Add existing action, the autocomplete field remains functional, the confirm button stays disabled until channels are selected, and submission still triggers the expected success and error toasts.
 
