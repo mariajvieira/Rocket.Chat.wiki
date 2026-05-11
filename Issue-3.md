@@ -164,4 +164,12 @@ const [collapsed, collapse] = useCollapse(isCollapsed, storageKey);
 - Attachments without a usable storage key still fall back to the default behavior.
 - No visible UI changes were introduced.
 
+## 8) Demo Video (post-fixes)
+
+### Video showcasing the persistent attachment collapse state
+
+
+https://github.com/user-attachments/assets/fcf8ce47-96c8-41b7-a678-ec4c9c428003
+
+
 ---
