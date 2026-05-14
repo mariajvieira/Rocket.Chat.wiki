@@ -24,11 +24,6 @@ As an **admin** managing incoming/outgoing webhook integrations, I want to **see
 - Feedback is shown for both **Incoming Webhook** and **Outgoing Webhook** editors.
 - UI does not introduce new backend behavior: it only displays already persisted data.
 
-### Screenshots (placeholders)
-- **Before:** [PLACEHOLDER — screenshot of Integrations editor without compile feedback]
-- **After (success):** [PLACEHOLDER — screenshot showing “Script compiled successfully.” under Script field]
-- **After (error):** [PLACEHOLDER — screenshot showing scriptError under Script field]
-
 ## 3) Source code files affected
 
 - **UI (direct):**
