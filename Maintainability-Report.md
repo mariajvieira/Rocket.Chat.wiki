@@ -1,4 +1,4 @@
-# Project Maintainability Status Report — Rocket.Chat
+# Project Maintainability Status Report: Rocket.Chat
 
 ## Overview
 
