@@ -18,7 +18,8 @@ The codebase is large but generally well-structured. TypeScript is used consiste
 
 However, some signs suggest gaps in long-term code quality control. In Issue 1, a `// TODO: Use GenericModal` comment had remained unresolved, which suggests that known improvements are not always tracked or prioritised. In Issue 3, a typo in a shared hook (`collpaseByDefault`) passed code review, indicating limited rigour in reviewing reusable primitives. Although these issues are minor in isolation, they increase cognitive load and can make future maintenance more error-prone.
 
-**Suggested improvement:** enforce stricter pre-merge review standards for shared hooks and UI primitives, and convert TODO comments into tracked issues so they remain visible and actionable.
+**Suggested improvement:** enforce stricter pre-merge review standards for shared hooks and UI primitives, and ensure that auto-created issues from TODOs are actually triaged and prioritized so they are not left unresolved.
+
 ---
 
 ## 2. Documentation — 3/5
