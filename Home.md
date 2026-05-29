@@ -8,6 +8,7 @@ This wiki serves as the primary source of documentation for Rocket.Chat. Here, y
 - [Issue #1](Issue-1)
 - [Issue #2](Issue-2)
 - [Issue #3](Issue-3)
+- [Maintainability Report](Maintainability-Report)
 
 ## Team
 - Rafael Cunha
